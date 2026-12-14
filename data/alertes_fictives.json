@@ -1,0 +1,72 @@
+[
+  {
+    "id": "AL-001",
+    "source": "authentification",
+    "machine": "LAB-PC-01",
+    "evenement": "echecs_connexion",
+    "description": "12 échecs de connexion en 5 minutes sur un compte fictif. Aucune information sur une connexion réussie."
+  },
+  {
+    "id": "AL-002",
+    "source": "antivirus",
+    "machine": "LAB-PC-02",
+    "evenement": "fichier_bloque",
+    "description": "Un fichier de test a été signalé puis bloqué. Aucune exécution du fichier n'est indiquée."
+  },
+  {
+    "id": "AL-003",
+    "source": "console_securite",
+    "machine": "LAB-PC-03",
+    "evenement": "agent_sans_communication",
+    "description": "L'agent n'a pas communiqué depuis 48 heures. Son dernier statut était actif."
+  },
+  {
+    "id": "AL-004",
+    "source": "antivirus",
+    "machine": "LAB-PC-04",
+    "evenement": "protection_desactivee",
+    "description": "La protection est signalée comme désactivée. La cause et la durée ne sont pas fournies."
+  },
+  {
+    "id": "AL-005",
+    "source": "authentification",
+    "machine": "LAB-PC-05",
+    "evenement": "connexion_apres_echecs",
+    "description": "Une connexion réussie suit 8 échecs sur le même compte fictif. Aucun contexte utilisateur n'est disponible."
+  },
+  {
+    "id": "AL-006",
+    "source": "pare_feu",
+    "machine": "LAB-PC-06",
+    "evenement": "connexions_bloquees",
+    "description": "20 tentatives de connexion entrante ont été bloquées en 10 minutes. Aucune connexion autorisée n'est indiquée."
+  },
+  {
+    "id": "AL-007",
+    "source": "edr",
+    "machine": "LAB-PC-07",
+    "evenement": "processus_inhabituel",
+    "description": "Un outil de script a été lancé par une application bureautique. Aucun détail sur le script ou son résultat n'est fourni."
+  },
+  {
+    "id": "AL-008",
+    "source": "console_securite",
+    "machine": "LAB-PC-08",
+    "evenement": "maintenance_documentee",
+    "description": "Un redémarrage d'agent correspond à une maintenance planifiée documentée. L'agent a ensuite repris sa communication."
+  },
+  {
+    "id": "AL-009",
+    "source": "authentification",
+    "machine": "LAB-PC-09",
+    "evenement": "echecs_connexion",
+    "description": "3 échecs de connexion en 2 minutes sur un compte fictif. L'origine et la suite des événements sont inconnues."
+  },
+  {
+    "id": "AL-010",
+    "source": "console_securite",
+    "machine": "LAB-PC-10",
+    "evenement": "etat_inconnu",
+    "description": "Le statut de la protection est inconnu. La date de dernière communication n'est pas fournie."
+  }
+]
