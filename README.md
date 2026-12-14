@@ -6,6 +6,32 @@ puis développer progressivement une aide à leur analyse avec un modèle local.
 Les données d'exemple sont entièrement fictives. Le programme n'accède à aucun
 outil de sécurité réel et n'effectue aucune action de remédiation.
 
+## Étape actuelle : lecture des alertes
+
+Prérequis : Python 3. Aucun paquet supplémentaire, modèle IA ou accès réseau
+n'est nécessaire pour exécuter cette étape.
+
+Depuis le dossier du projet :
+
+```sh
+python3 main.py
+```
+
+Le programme lit `data/alertes_fictives.json`, affiche les dix alertes et précise
+qu'aucune analyse IA n'a eu lieu. Il ne classe pas encore les événements et ne
+conclut pas qu'une machine est infectée ou saine. Aucun fichier n'est créé.
+
+| Fichier | Rôle |
+|---|---|
+| [main.py](main.py) | Charger et afficher les alertes. |
+| [data/alertes_fictives.json](data/alertes_fictives.json) | Dix événements fictifs pour apprendre. |
+| [COMPRENDRE_ETAPE_01.md](COMPRENDRE_ETAPE_01.md) | Explication du code et exercice de lecture. |
+
+Une erreur de lecture ou de format JSON est affichée avec un code de sortie 1.
+Les contrôles détaillés des champs et les tests automatisés seront ajoutés à
+l'étape 2. La première vérification consiste à exécuter le programme et à retrouver
+les identifiants `AL-001` à `AL-010` dans la sortie.
+
 ## Parcours
 
 | Étape | Objectif |
