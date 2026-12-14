@@ -3,6 +3,9 @@
 L'objectif est de comprendre comment un programme récupère des données avant
 d'ajouter une analyse IA. Aucun outil de sécurité réel n'est connecté.
 
+Ce guide décrit les bases introduites à l'étape 1. La version actuelle ajoute la
+validation des champs et des filtres : voir [l'étape 2](COMPRENDRE_ETAPE_02.md).
+
 ## Les données
 
 Dans `data/alertes_fictives.json`, les crochets `[` et `]` contiennent une liste.
@@ -72,5 +75,6 @@ ensemble. Les lignes commençant par `#` sont des commentaires pour le lecteur.
 5. Expliquer pourquoi douze échecs de connexion ne suffisent pas, seuls, à
    confirmer qu'une attaque a réussi.
 
-Nous ajouterons ensuite la validation des champs et les premiers filtres sur une
-nouvelle branche, après revue et fusion de cette première étape.
+La validation des champs et les premiers filtres sont expliqués dans le guide
+de l'étape 2. Les nouveaux compteurs affichent le nombre d'alertes chargées et
+le nombre d'alertes retenues.
