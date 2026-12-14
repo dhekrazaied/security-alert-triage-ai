@@ -6,10 +6,11 @@ puis développer progressivement une aide à leur analyse avec un modèle local.
 Les données d'exemple sont entièrement fictives. Le programme n'accède à aucun
 outil de sécurité réel et n'effectue aucune action de remédiation.
 
-## Étape actuelle : validation et filtres
+## Étape actuelle : analyse d'une alerte avec Ollama local
 
-Prérequis : Python 3. Aucun paquet supplémentaire, modèle IA ou accès réseau
-n'est nécessaire pour exécuter cette étape.
+Prérequis : Python 3, sans paquet Python supplémentaire. La lecture, les filtres
+et les tests ne nécessitent aucun modèle. L'analyse IA demande Ollama ouvert et
+un modèle local téléchargé.
 
 Depuis le dossier du projet :
 
@@ -18,9 +19,8 @@ python3 main.py
 ```
 
 Le programme lit et valide `data/alertes_fictives.json`, puis affiche les alertes.
-Il distingue le nombre chargé du nombre affiché après filtrage. Aucune analyse IA
-n'a lieu ; il ne conclut pas qu'une machine est infectée ou saine. Aucun fichier
-n'est créé par le programme.
+Il distingue le nombre chargé du nombre affiché après filtrage. Sans l'option
+`--analyser-ia`, aucun modèle n'est appelé et aucun fichier n'est créé.
 
 ### Filtrer les alertes
 
@@ -28,12 +28,14 @@ n'est créé par le programme.
 python3 main.py --source authentification
 python3 main.py --evenement echecs_connexion
 python3 main.py --source authentification --evenement echecs_connexion
+python3 main.py --id AL-001
 ```
 
 Les filtres comparent des valeurs complètes, sans distinction entre majuscules et
 minuscules et en ignorant les espaces au début ou à la fin. Deux filtres combinés
-doivent tous les deux correspondre. Avec le fichier d'exemple, la dernière commande
-charge dix alertes et affiche uniquement `AL-001` et `AL-009`.
+doivent tous les deux correspondre. La combinaison `--source authentification
+--evenement echecs_connexion` charge dix alertes et affiche uniquement `AL-001`
+et `AL-009`. Le filtre `--id` permet de sélectionner une alerte précise.
 
 Pour lire un autre fichier fictif ou consulter l'aide :
 
@@ -61,23 +63,74 @@ sans correspondance produit zéro alerte et reste une exécution réussie (code 
 Cette validation porte sur la structure : elle ne garantit pas la véracité ou
 la pertinence de la description de sécurité.
 
+### Analyser une alerte avec l'IA locale
+
+Installer et ouvrir [Ollama](https://ollama.com/download/mac), puis préparer le
+modèle si nécessaire :
+
+```sh
+ollama pull gemma3:4b
+ollama list
+```
+
+Le téléchargement initial utilise Internet. Aucun modèle n'est téléchargé par
+le programme. Depuis le dossier du projet, lancer :
+
+```sh
+python3 main.py --id AL-001 --analyser-ia
+```
+
+Le programme transmet les cinq champs de l'alerte au service local
+`http://127.0.0.1:11434/api/generate`. Il ne suit pas les redirections HTTP et
+n'utilise pas de proxy. Aucune clé API ni outil d'action n'est fourni au modèle.
+Le modèle est déchargé de la mémoire après la réponse, tout en restant installé.
+La requête a un délai d'attente de 180 secondes.
+
+L'analyse est affichée puis enregistrée dans `reports/analyse-….txt` avec la date,
+le nom du modèle et les observations initiales. Ce dossier reste exclu de Git.
+L'option est limitée à une seule alerte : une sélection vide ou multiple est
+refusée avant l'appel, avec un code de sortie 2.
+
+L'autre modèle autorisé est `gemma3:1b` :
+
+```sh
+ollama pull gemma3:1b
+python3 main.py --id AL-001 --analyser-ia --modele gemma3:1b
+```
+
+En cas d'erreur de connexion, de réponse vide, illisible ou incomplète, le
+programme retourne un code 1 sans rapport d'analyse réussie. Une erreur de
+sauvegarde est également signalée ; l'analyse peut alors rester visible dans
+le Terminal.
+
+L'analyse attendue distingue faits, interprétation incertaine, informations
+manquantes et vérifications en lecture seule. Elle n'attribue pas encore de
+priorité ni de classification structurée. Une génération réussie ne garantit pas
+l'exactitude du contenu : relire les faits et vérifier que les inconnues restent
+inconnues. Aucune action de remédiation n'est effectuée.
+
 ### Lancer les tests
 
 ```sh
 python3 -m unittest discover -s tests -v
 ```
 
-Les quinze tests vérifient les données, la combinaison des filtres, les erreurs
-de fichiers et l'exécution réelle en ligne de commande. Aucun modèle ni accès
-réseau n'est nécessaire.
+Les 25 tests vérifient les données, les filtres, les erreurs de fichiers, la
+connexion IA simulée, la sélection d'une seule alerte et les rapports locaux.
+Aucun modèle ni accès réseau n'est nécessaire pour ces tests. Un essai distinct
+avec le vrai modèle permet de vérifier l'intégration et de commencer l'évaluation
+de qualité ; il ne remplace pas une campagne sur plusieurs cas de référence.
 
 | Fichier | Rôle |
 |---|---|
 | [main.py](main.py) | Charger, valider, filtrer et afficher les alertes. |
+| [ia_locale.py](ia_locale.py) | Demande à Ollama, contrôle du résultat et sauvegarde de l'analyse. |
 | [data/alertes_fictives.json](data/alertes_fictives.json) | Dix événements fictifs pour apprendre. |
 | [COMPRENDRE_ETAPE_01.md](COMPRENDRE_ETAPE_01.md) | Explication du code et exercice de lecture. |
 | [COMPRENDRE_ETAPE_02.md](COMPRENDRE_ETAPE_02.md) | Validation, filtres et explication des tests. |
 | [tests/test_alertes.py](tests/test_alertes.py) | Tests automatisés de l'étape 2. |
+| [COMPRENDRE_ETAPE_03.md](COMPRENDRE_ETAPE_03.md) | Comprendre l'appel au modèle et ses limites. |
+| [tests/test_ia_locale.py](tests/test_ia_locale.py) | Tests IA simulés, sans connexion au modèle. |
 
 La première vérification consiste à exécuter le programme sans filtre pour retrouver
 les identifiants `AL-001` à `AL-010`, puis à essayer les commandes filtrées ci-dessus.
@@ -88,7 +141,7 @@ les identifiants `AL-001` à `AL-010`, puis à essayer les commandes filtrées c
 |---|---|
 | 1 | Lecture de dix alertes fictives : réalisée. |
 | 2 | Validation, filtres et quinze tests : réalisés. |
-| 3 | Demander une analyse à un modèle local via Ollama. |
+| 3 | Analyse locale d'une alerte via Ollama : implémentée. |
 | 4 | Obtenir et valider une réponse IA structurée. |
 | 5 | Évaluer les réponses sur des cas de référence et comparer les modèles. |
 | 6 | Conserver les analyses dans une base SQLite locale. |

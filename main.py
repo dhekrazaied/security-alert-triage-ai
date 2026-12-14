@@ -5,6 +5,8 @@ import json
 import sys
 from pathlib import Path
 
+from ia_locale import ErreurIALocale, MODELES_LOCAUX, analyser_alerte, sauvegarder_analyse
+
 CHAMPS_REQUIS = ("id", "source", "machine", "evenement", "description")
 
 
@@ -38,12 +40,14 @@ def charger_alertes(fichier):
     return alertes
 
 
-def filtrer_alertes(alertes, source=None, evenement=None):
+def filtrer_alertes(alertes, source=None, evenement=None, identifiant=None):
     resultat = []
     for alerte in alertes:
         if source is not None and alerte["source"].strip().casefold() != source.strip().casefold():
             continue
         if evenement is not None and alerte["evenement"].strip().casefold() != evenement.strip().casefold():
+            continue
+        if identifiant is not None and alerte["id"].strip().casefold() != identifiant.strip().casefold():
             continue
         resultat.append(alerte)
     return resultat
@@ -77,6 +81,13 @@ def main():
     options.add_argument("--fichier", type=Path, default=fichier_defaut, help="Fichier JSON à lire.")
     options.add_argument("--source", type=texte_filtre, help="Source à conserver.")
     options.add_argument("--evenement", type=texte_filtre, help="Événement à conserver.")
+    options.add_argument("--id", dest="identifiant", type=texte_filtre, help="Identifiant à conserver.")
+    options.add_argument(
+        "--analyser-ia", action="store_true", help="Analyser une seule alerte avec Ollama local."
+    )
+    options.add_argument(
+        "--modele", choices=MODELES_LOCAUX, default="gemma3:4b", help="Modèle local pour l'analyse."
+    )
     arguments = options.parse_args()
 
     try:
@@ -85,9 +96,38 @@ def main():
         print(f"Impossible de lire les alertes : {erreur}", file=sys.stderr)
         return 1
 
-    selection = filtrer_alertes(alertes, arguments.source, arguments.evenement)
+    selection = filtrer_alertes(
+        alertes, arguments.source, arguments.evenement, arguments.identifiant
+    )
     afficher_alertes(selection, total=len(alertes))
-    print("\nAucune analyse IA ni action de sécurité effectuée.")
+    if not arguments.analyser_ia:
+        print("\nAucune analyse IA ni action de sécurité effectuée.")
+        return 0
+
+    if len(selection) != 1:
+        print(
+            "L'analyse IA exige exactement une alerte. Utilisez par exemple --id AL-001.",
+            file=sys.stderr,
+        )
+        return 2
+
+    alerte = selection[0]
+    print(f"\nAnalyse locale avec {arguments.modele} en cours…", flush=True)
+    try:
+        analyse = analyser_alerte(alerte, modele=arguments.modele)
+    except ErreurIALocale as erreur:
+        print(f"Analyse IA impossible : {erreur}", file=sys.stderr)
+        return 1
+
+    print(f"\nAnalyse générée par une IA locale — à vérifier.\n{analyse}")
+    dossier = Path(__file__).resolve().parent / "reports"
+    try:
+        fichier = sauvegarder_analyse(alerte, analyse, arguments.modele, dossier)
+    except OSError as erreur:
+        print(f"Impossible d'enregistrer l'analyse : {erreur}", file=sys.stderr)
+        return 1
+    print(f"\nRapport enregistré : {fichier}")
+    print("Aucune action de sécurité effectuée.")
     return 0
 
 
